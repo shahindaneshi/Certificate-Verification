@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Certificate Verification | Shahin Aesthetic Academy LTD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Online certificate verification for Shahin Aesthetic Academy LTD">
+  <style>
+    :root {
+      --brand: #6C63FF;
+      --bg: #f4f5f7;
+      --radius: 14px;
+    }
+    body {
+      font-family: sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 1.2rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+    .header small {
+      color: #666;
+    }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 1.2rem 1.2rem 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+    label {
+      display: block;
+      margin-bottom: .5rem;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      padding: .65rem .7rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: .6rem;
+    }
+    button {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: .6rem 1.1rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    #langError {
+      background: #fff3cd;
+      border: 1px solid #ffeeba;
+      color: #856404;
+      border-radius: 8px;
+      padding: .6rem .7rem;
+      margin-top: .5rem;
+      display: none;
+    }
+    #result {
+      margin-top: 1rem;
+      display: none;
+    }
+    .result-ok {
+      background: #f1fff6;
+      border: 1px solid #53b87a;
+      border-radius: 10px;
+      padding: .9rem 1rem;
+      margin-bottom: .9rem;
+    }
+    .result-bad {
+      background: #fff4f4;
+      border: 1px solid #f09a9a;
+      border-radius: 10px;
+      padding: .9rem 1rem;
+    }
+    .item {
+      background: #fff;
+      border: 1px solid #e5efe8;
+      border-radius: 8px;
+      padding: .7rem .8rem .8rem;
+      margin-bottom: .6rem;
+    }
+    .row { margin-bottom: .35rem; }
+    .label { font-weight: 600; display: inline-block; min-width: 130px; }
+    .badge {
+      display: inline-block;
+      background: #e8e6ff;
+      color: #392ad3;
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      font-size: .65rem;
+      margin-bottom: .3rem;
+    }
+    footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: #888;
+      font-size: .75rem;
+    }
+    @media (max-width: 600px) {
+      .label { display: block; min-width: unset; }
+      body { padding: .8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>Certificate Verification</h1>
+      <small>Shahin Aesthetic Academy LTD – 2 Harley Street, London – Info@shahin.org.uk</small>
+    </div>
+
+    <div class="card">
+      <label for="query">Enter certificate serial or trainee name (English only)</label>
+      <input id="query" type="text" placeholder="e.g. SHAA-2025-0001-BTX or Parisa or Mahdavi" autocomplete="off" />
+      <button id="searchBtn">Search</button>
+      <div id="langError">⚠ Please type in English (Latin letters and numbers only).</div>
+      <div id="result"></div>
+    </div>
+
+    <footer>
+      Shahin Aesthetic Academy LTD — Certificate verification page
+    </footer>
+  </div>
+
+  <script>
+    // =========================
+    // 1) DATABASE (edit here)
+    // =========================
+    const CERT_DB = [
+      {
+        serial: "SHAA-2025-0001-BTX",
+        name: "Parisa MAHDAVI",
+        course: "FOUNDATION OF BOTULINUM TOXIN INJECTION",
+        date: "2024",
+        status: "✅ Active",
+        cpd: "8"
+      }
+      // 👇 add more trainees like this:
+      // { serial: "SHAA-2025-0002-BTX", name: "Sara MORADI", course: "TRIDERM DEVICE DEMO", date: "2024-11-05", status: "✅ Active", cpd: "6" },
+      // { serial: "SHAA-2025-0003-ULC", name: "Mina JAFARI", course: "ULTRACOL CPD", date: "2025-01-10", status: "✅ Active", cpd: "8" },
+    ];
+
+    // =========================
+    // 2) helpers
+    // =========================
+    // allow only English letters/numbers/space/dash
+    function isEnglish(text) {
+      const persianRegex = /[\u0600-\u06FF]/;  // Persian/Arabic block
+      return !persianRegex.test(text);
+    }
+
+    // main search
+    function searchCerts(query) {
+      if (!query) return [];
+      const q = query.trim().toLowerCase();
+
+      // 1. exact serial match
+      const exactSerial = CERT_DB.filter(item =>
+        (item.serial || "").toLowerCase() === q
+      );
+      if (exactSerial.length > 0) {
+        return exactSerial;
+      }
+
+      // 2. partial name/surname match
+      const nameMatches = CERT_DB.filter(item =>
+        (item.name || "").toLowerCase().includes(q)
+      );
+      return nameMatches;
+    }
+
+    // =========================
+    // 3) DOM actions
+    // =========================
+    const input = document.getElementById("query");
+    const btn = document.getElementById("searchBtn");
+    const resBox = document.getElementById("result");
+    const langError = document.getElementById("langError");
+
+    function renderResults(list, query) {
+      resBox.innerHTML = "";
+      resBox.style.display = "block";
+
+      if (list.length === 0) {
+        resBox.innerHTML = `<div class="result-bad">
+          <h3 style="margin-top:0;">❌ No matching certificate found</h3>
+          <p>Please check the certificate serial or try another English name.</p>
+        </div>`;
+        return;
+      }
+
+      const header = document.createElement("div");
+      header.className = "result-ok";
+      header.innerHTML = `<strong>✅ ${list.length} result(s) found for:</strong> ${query}`;
+      resBox.appendChild(header);
+
+      list.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="badge">${item.serial}</div>
+          <div class="row"><span class="label">Name:</span> ${item.name}</div>
+          <div class="row"><span class="label">Course:</span> ${item.course}</div>
+          <div class="row"><span class="label">Issued date:</span> ${item.date}</div>
+          <div class="row"><span class="label">Status:</span> ${item.status}</div>
+          <div class="row"><span class="label">CPD Points:</span> ${item.cpd || "-"}</div>
+        `;
+        resBox.appendChild(div);
+      });
+    }
+
+    function doSearch() {
+      const q = input.value;
+
+      // block Persian
+      if (!isEnglish(q)) {
+        langError.style.display = "block";
+        resBox.style.display = "none";
+        return;
+      } else {
+        langError.style.display = "none";
+      }
+
+      const results = searchCerts(q);
+      renderResults(results, q);
+    }
+
+    btn.addEventListener("click", doSearch);
+    input.addEventListener("keyup", function (e) {
+      if (e.key === "Enter") doSearch();
+      // live language check
+      if (!isEnglish(input.value)) {
+        langError.style.display = "block";
+      } else {
+        langError.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
