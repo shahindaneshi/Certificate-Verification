@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <title>Certificate Verification | Shahin Aesthetic Academy LTD</title>
@@ -12,11 +12,12 @@
       --radius: 14px;
     }
     body {
-      font-family: sans-serif;
+      font-family: Arial, sans-serif;
       background: var(--bg);
       margin: 0;
       padding: 1.2rem;
       line-height: 1.5;
+      direction: ltr;
     }
     .container {
       max-width: 900px;
@@ -28,13 +29,16 @@
       padding: 1rem 1.2rem;
       margin-bottom: 1rem;
       box-shadow: 0 2px 10px rgba(0,0,0,.03);
+      text-align: center;
     }
     .header h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.4rem;
+      color: #222;
     }
     .header small {
       color: #666;
+      font-size: .85rem;
     }
     .card {
       background: #fff;
@@ -79,17 +83,19 @@
       display: none;
     }
     .result-ok {
-      background: #f1fff6;
-      border: 1px solid #53b87a;
+      background: #e8fff0;
+      border: 1px solid #6ed68e;
       border-radius: 10px;
       padding: .9rem 1rem;
       margin-bottom: .9rem;
+      color: #1a642f;
     }
     .result-bad {
       background: #fff4f4;
       border: 1px solid #f09a9a;
       border-radius: 10px;
       padding: .9rem 1rem;
+      color: #8b1d1d;
     }
     .item {
       background: #fff;
@@ -97,6 +103,8 @@
       border-radius: 8px;
       padding: .7rem .8rem .8rem;
       margin-bottom: .6rem;
+      direction: ltr;
+      text-align: left;
     }
     .row { margin-bottom: .35rem; }
     .label { font-weight: 600; display: inline-block; min-width: 130px; }
@@ -130,22 +138,19 @@
     </div>
 
     <div class="card">
-      <label for="query">Enter certificate serial or trainee name (English only)</label>
-      <input id="query" type="text" placeholder="e.g. SHAA-2025-0001-BTX or Parisa or Mahdavi" autocomplete="off" />
+      <label for="query">Enter the certificate serial number or trainee's name (English only).</label>
+      <input id="query" type="text" placeholder="e.g. SHAA-2025-0001-BTX or Parisa Mahdavi" autocomplete="off" />
       <button id="searchBtn">Search</button>
       <div id="langError">⚠ Please type in English (Latin letters and numbers only).</div>
       <div id="result"></div>
     </div>
 
     <footer>
-      Shahin Aesthetic Academy LTD — Certificate verification page
+      © 2025 Shahin Aesthetic Academy LTD — Certificate verification page
     </footer>
   </div>
 
   <script>
-    // =========================
-    // 1) DATABASE (edit here)
-    // =========================
     const CERT_DB = [
       {
         serial: "SHAA-2025-0001-BTX",
@@ -155,43 +160,26 @@
         status: "✅ Active",
         cpd: "8"
       }
-      // 👇 add more trainees like this:
-      // { serial: "SHAA-2025-0002-BTX", name: "Sara MORADI", course: "TRIDERM DEVICE DEMO", date: "2024-11-05", status: "✅ Active", cpd: "6" },
-      // { serial: "SHAA-2025-0003-ULC", name: "Mina JAFARI", course: "ULTRACOL CPD", date: "2025-01-10", status: "✅ Active", cpd: "8" },
     ];
 
-    // =========================
-    // 2) helpers
-    // =========================
-    // allow only English letters/numbers/space/dash
     function isEnglish(text) {
-      const persianRegex = /[\u0600-\u06FF]/;  // Persian/Arabic block
+      const persianRegex = /[\u0600-\u06FF]/;
       return !persianRegex.test(text);
     }
 
-    // main search
     function searchCerts(query) {
       if (!query) return [];
       const q = query.trim().toLowerCase();
-
-      // 1. exact serial match
       const exactSerial = CERT_DB.filter(item =>
         (item.serial || "").toLowerCase() === q
       );
-      if (exactSerial.length > 0) {
-        return exactSerial;
-      }
-
-      // 2. partial name/surname match
+      if (exactSerial.length > 0) return exactSerial;
       const nameMatches = CERT_DB.filter(item =>
         (item.name || "").toLowerCase().includes(q)
       );
       return nameMatches;
     }
 
-    // =========================
-    // 3) DOM actions
-    // =========================
     const input = document.getElementById("query");
     const btn = document.getElementById("searchBtn");
     const resBox = document.getElementById("result");
@@ -217,6 +205,7 @@
       list.forEach(item => {
         const div = document.createElement("div");
         div.className = "item";
+        div.setAttribute("dir", "ltr");
         div.innerHTML = `
           <div class="badge">${item.serial}</div>
           <div class="row"><span class="label">Name:</span> ${item.name}</div>
@@ -231,8 +220,6 @@
 
     function doSearch() {
       const q = input.value;
-
-      // block Persian
       if (!isEnglish(q)) {
         langError.style.display = "block";
         resBox.style.display = "none";
@@ -240,7 +227,6 @@
       } else {
         langError.style.display = "none";
       }
-
       const results = searchCerts(q);
       renderResults(results, q);
     }
@@ -248,12 +234,7 @@
     btn.addEventListener("click", doSearch);
     input.addEventListener("keyup", function (e) {
       if (e.key === "Enter") doSearch();
-      // live language check
-      if (!isEnglish(input.value)) {
-        langError.style.display = "block";
-      } else {
-        langError.style.display = "none";
-      }
+      langError.style.display = isEnglish(input.value) ? "none" : "block";
     });
   </script>
 </body>
